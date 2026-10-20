@@ -1,114 +1,74 @@
-<div align="center">
+# LitLab V3.0
 
-# 📚 LitLab V3.0
+QR-connected multimedia literature learning: book pages combine descriptions, characters and student-created media. This repository preserves the V3 implementation; [LitLab V4.5](https://github.com/xondell/LitLabV4.5) is a separate evolution with Supabase and subscription infrastructure.
 
-### QR-connected multimedia literature learning
+## Implemented stack
 
-LitLab connects physical books with student-created **podcasts, videos, games, infographics, PDFs and interactive materials** through QR-linked book pages.
-
-![Next.js](https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white)
-![TypeScript](https://img.shields.io/badge/TypeScript-3178C6?logo=typescript&logoColor=white)
-![Supabase](https://img.shields.io/badge/Supabase-DB_%7C_Auth_%7C_Storage-3FCF8E?logo=supabase&logoColor=white)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?logo=tailwindcss&logoColor=white)
-
-</div>
-
----
-
-## What is LitLab?
-
-A physical book becomes the entry point to a richer digital learning experience.
-
-```text
-Physical book → QR code → LitLab book page → Student-created media
-```
-
-The project explores how reading, classroom creativity and multimedia publishing can live in one shared library.
-
-## Features
-
-- 🔗 QR-connected book pages
-- 🧪 universal creation form for books and projects
-- 🎧 persistent audio player
-- 🎭 video, PDF, visual and character-based media
-- 🌍 English, Russian, Romanian and French
-- 🔐 authenticated creator routes
-- 🗄 Supabase database and media storage
-- ⚡ Next.js App Router
-- 🟢 distinctive high-contrast brutalist UI
-
-## Tech stack
-
-| Area | Technology |
+| Area | Implementation |
 |---|---|
-| Framework | Next.js 16 |
-| Language | TypeScript |
-| Styling | Tailwind CSS 4 |
-| Database | Supabase PostgreSQL |
-| Auth | Supabase Auth |
-| Storage | Supabase Storage |
-| State | Zustand |
-| Motion | Framer Motion |
-| Icons | Lucide |
+| Application | Next.js 16 · React 19 · TypeScript |
+| Database | Prisma 6 · SQLite |
+| Authentication | NextAuth credentials provider · bcrypt password hashing |
+| Cover uploads | Local `public/uploads` directory |
+| UI | Tailwind CSS 4 · Zustand audio state |
+| Language resources | English, Russian, Romanian and French files in `src/messages` |
+
+The active server actions use Prisma, and the authentication routes use NextAuth. Supabase packages remain in the dependency manifest, but this branch has no `supabase/schema_v2.sql` or Supabase migration directory. Do not use the V4.5 database instructions to initialize V3.
 
 ## Local setup
 
 ```bash
 git clone https://github.com/xondell/litlabV3.0.git
 cd litlabV3.0
-npm install
+npm ci
 ```
 
-Create `.env.local`:
+Create `.env` for Prisma:
 
-```env
-NEXT_PUBLIC_SUPABASE_URL=
-NEXT_PUBLIC_SUPABASE_ANON_KEY=
+```dotenv
+DATABASE_URL="file:./dev.db"
 ```
 
-Run:
+Create `.env.local` for NextAuth, replacing the placeholder with a generated secret:
+
+```dotenv
+NEXTAUTH_URL=http://localhost:3000/litlab/api/auth
+NEXTAUTH_SECRET=replace-with-a-generated-secret
+```
+
+Generate a secret with `openssl rand -base64 32`. Initialize a local database and the upload directory:
 
 ```bash
+npx prisma generate
+npx prisma db push
+mkdir -p public/uploads
 npm run dev
 ```
 
-## Database / storage
+Open [http://localhost:3000/litlab](http://localhost:3000/litlab). [next.config.ts](next.config.ts) sets the `/litlab` base path and `standalone` output. The SQLite path is resolved relative to `prisma/schema.prisma`.
 
-Apply:
+## Commands
 
-```text
-supabase/schema_v2.sql
+```bash
+npm run lint
+npm run build
+npm run start
 ```
 
-Create public Storage buckets:
+`npm run start` requires a completed build. No test script is declared in [package.json](package.json).
 
-```text
-covers
-lab-materials
-```
+## Source guide
 
-## Experience map
+| Area | Location |
+|---|---|
+| Book catalog and detail pages | [src/app](src/app) |
+| Book queries and creator actions | [src/lib/actions.ts](src/lib/actions.ts) |
+| Prisma model | [prisma/schema.prisma](prisma/schema.prisma) |
+| Credentials authentication | [NextAuth route](src/app/api/auth/%5B...nextauth%5D/route.ts) |
+| Registration | [Registration route](src/app/api/auth/register/route.ts) |
+| Protected creator routes | [src/proxy.ts](src/proxy.ts) |
+| Shared interface | [src/components](src/components) |
 
-```mermaid
-flowchart LR
-    B[Book] --> QR[QR code]
-    QR --> P[LitLab page]
-    P --> A[Audio]
-    P --> V[Video]
-    P --> G[Games]
-    P --> D[PDF / visual material]
-```
+## Deployment considerations
 
-## Version note
-
-This repository preserves the **V3.0 product baseline**.
-
-The newer [**LitLab V4.5**](https://github.com/xondell/LitLabV4.5) evolves the concept with freemium access, subscription logic, Stripe integration and a newer Supabase model.
-
----
-
-<div align="center">
-
-**Read the book. Scan the code. Enter the lab.**
-
-</div>
+This implementation writes its SQLite database and uploaded covers to local disk. A deployment needs persistent writable storage for both; ephemeral serverless storage will not preserve them reliably. Validate registration, login, the `/litlab` base path, book publishing and cover uploads in the intended hosting environment.
