@@ -72,3 +72,16 @@ npm run start
 ## Deployment considerations
 
 This implementation writes its SQLite database and uploaded covers to local disk. A deployment needs persistent writable storage for both; ephemeral serverless storage will not preserve them reliably. Validate registration, login, the `/litlab` base path, book publishing and cover uploads in the intended hosting environment.
+
+## Command reference for this checkout
+
+Install dependencies with `npm ci` from the repository root. The commands below are declared in the checked-in manifest.
+
+| Command | Runs |
+| --- | --- |
+| `npm run dev` | `next dev` |
+| `npm run build` | `next build` |
+| `npm run start` | `next start` |
+| `npm run lint` | `eslint` |
+
+No automated test script is declared in this package; build/lint commands do not replace interaction checks.
